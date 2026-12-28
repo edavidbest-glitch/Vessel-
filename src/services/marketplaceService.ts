@@ -15,8 +15,7 @@ import {
   where,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { auth, db, storage, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   FIELD_LIMITS,
   type AppNotification,
@@ -304,11 +303,42 @@ export async function uploadImageToStorage(
   folder: 'listings' | 'avatars',
   uid: string
 ): Promise<string> {
-  const safeExt = file.name.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
-  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
-  const storageRef = ref(storage, `${folder}/${uid}/${fileName}`);
-  await uploadBytes(storageRef, file, { contentType: file.type || 'image/jpeg' });
-  return getDownloadURL(storageRef);
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim();
+
+  if (!cloudName || !uploadPreset) {
+    throw new Error(
+      'Image uploads are not configured yet. Add the Cloudinary cloud name and unsigned upload preset to the app environment, then rebuild.'
+    );
+  }
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Please choose a valid image file.');
+  }
+
+  const maxBytes = folder === 'avatars' ? 4 * 1024 * 1024 : 8 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error(`Image is too large. Maximum size is ${Math.round(maxBytes / 1024 / 1024)} MB.`);
+  }
+
+  const body = new FormData();
+  body.append('file', file);
+  body.append('upload_preset', uploadPreset);
+  body.append('folder', `vessel/${folder}/${uid}`);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+    { method: 'POST', body }
+  );
+  const result = (await response.json()) as {
+    secure_url?: string;
+    error?: { message?: string };
+  };
+
+  if (!response.ok || !result.secure_url) {
+    throw new Error(result.error?.message || `Image upload failed (HTTP ${response.status}). Please try again.`);
+  }
+
+  return result.secure_url;
 }
 
 // ------------------------------------------------------------------
