@@ -303,8 +303,10 @@ export async function uploadImageToStorage(
   folder: 'listings' | 'avatars',
   uid: string
 ): Promise<string> {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim();
+  // Public Cloudinary upload configuration (safe to expose in browser code).
+  // Environment variables can override these defaults for another deployment.
+  const cloudName = (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'whdkjj2l').trim();
+  const uploadPreset = (import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'ml_default').trim();
 
   if (!cloudName || !uploadPreset) {
     throw new Error(
