@@ -46,6 +46,10 @@ export function HomeView({
 
   return (
     <div className="space-y-12 pb-10">
+      {/* Small development workflow test notice */}
+      <div className="rounded-xl border border-[#0F5C4D]/20 bg-[#0F5C4D]/5 dark:border-[#2BA088]/25 dark:bg-[#2BA088]/10 px-4 py-3 text-sm text-[#0F5C4D] dark:text-[#7AD9C2]">
+        Vessel is evolving — this update was made through the GitHub development workflow.
+      </div>
       {/* Search + Location Row */}
       <section className="flex flex-col sm:flex-row gap-3">
         <form
