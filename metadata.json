@@ -1,0 +1,6 @@
+{
+  "name": "Vessel",
+  "description": "Multi-vendor Nigerian marketplace to buy, sell, and rent bottles, containers, electronics, furniture, machinery, and event equipment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
